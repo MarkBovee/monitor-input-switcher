@@ -1,4 +1,5 @@
-# Configuration of monitor-input-switcher. After a change:
+# Configuration of monitor-input-switcher. The values below are from the author's setup:
+# replace the monitor, inputs and devices with your own. After a change:
 #   sudo systemctl restart monitor-input-switcher
 
 # Monitor name as shown by `ddcutil detect`.
@@ -6,7 +7,8 @@ model = Odyssey G75F
 # Only needed with two monitors of the same model:
 # serial = ...
 
-# DisplayPort: this CachyOS desktop. HDMI 1: laptop.
+# Input of this computer (here: DisplayPort) and of the other one (here: HDMI 1).
+# Values differ per monitor; see the README for how to find yours.
 here_input = 0x0f
 away_input = 0x11
 

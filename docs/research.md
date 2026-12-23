@@ -51,7 +51,7 @@ Never try values the monitor does not list: ddcutil's FAQ mentions monitors left
 | --- | --- |
 | [display-switch](https://github.com/haimgel/display-switch) | Follows one USB device; documents a user service, no debounce setting; its docs advise installing it on both computers |
 | [lg-input-switcher](https://github.com/Guhan-SenSam/lg-input-switcher) | Closest match (pyudev, settle time, transition-based), but built for LG, watches one hub, and runs only while logged in |
-| [usb-soft-kvm](https://github.com/mevdschee/usb-soft-kvm) | udev rules on one keyboard event, which is the single-event trigger the brief rules out |
+| [usb-soft-kvm](https://github.com/mevdschee/usb-soft-kvm) | udev rules on one keyboard event, so one keyboard dropout already changes the input |
 
 Decision: use ddcutil for the monitor and the kernel's own interfaces for USB, and write only the decision logic between them.
 
