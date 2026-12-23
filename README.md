@@ -1,7 +1,5 @@
 # monitor-input-switcher
 
-[![CI](https://github.com/MarkBovee/monitor-input-switcher/actions/workflows/ci.yml/badge.svg)](https://github.com/MarkBovee/monitor-input-switcher/actions/workflows/ci.yml)
-
 Makes a monitor follow a USB switch. When the keyboard and mouse move to the other computer, the monitor changes to that computer's input; when they come back, so does the picture. A plain USB switch then works like a KVM.
 
 It runs as a small systemd service on one Linux computer. The other computer needs nothing and can run any operating system.
