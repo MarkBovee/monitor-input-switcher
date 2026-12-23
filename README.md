@@ -68,6 +68,7 @@ monitor-input-switcher check
 | `partly connected (missing: ...)` | The named device is off, replaced or moved. Reconnect it or change its `device` line. |
 | `Display not found` | The monitor is off, or `model` does not match `ddcutil detect`. |
 | `Permission denied` on `/dev/i2c-*` | `ls -l /dev/i2c-*` must show group `i2c`; the i2c-tools package arranges that. |
+| `ETIMEDOUT` or `does not support verification` | Messages from `ddcutil` itself, seen during normal switches. Harmless when `Monitor is on input ...` follows. |
 | `Giving up on input ...` | The monitor did not respond. Choose the input by hand; the next switch tries again. |
 | The monitor jumps back by itself | The other computer sends no picture, for example because it sleeps. Wake it, or turn off automatic source selection in the monitor's menu. |
 | `Configuration error` | The log names the line. The service stays stopped until you fix it and restart it. |

@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 ---
 # Plan: monitor input follows the USB switch
 
@@ -41,7 +41,7 @@ Pressing the UGREEN CM662 button moves the Samsung Odyssey G75F between DisplayP
 - [x] `check` lists real devices and the current input.
 - [x] Unit: `systemd-analyze verify` reports only that the binary is not installed yet.
 - [x] Live from a terminal: both directions passed, about 2 s each.
-- [ ] Installed service: user runs `install.sh` (needs their password), unit is `active`, both directions show a confirmed change in `journalctl -u monitor-input-switcher`.
+- [x] Installed service: user runs `install.sh` (needs their password), unit is `active`, both directions show a confirmed change in `journalctl -u monitor-input-switcher`.
 - [x] Docs state which tests were not performed.
 
 ## Out of scope

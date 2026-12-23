@@ -4,7 +4,7 @@ Results from 2026-12-23. "Simulated" means a unit test with a fake clock, device
 
 | # | Test | Steps | Expected | Result |
 | --- | --- | --- | --- | --- |
-| 1 | Start with the switch here | Restart the service | `Starting position: this computer`, picture unchanged | Simulated |
+| 1 | Start with the switch here | Restart the service | `Starting position: this computer`, picture unchanged | Passed live |
 | 2 | Start with the switch away | Same, switch on laptop | `Starting position: other computer` after 10 s, picture unchanged | Passed live |
 | 3 | Desktop to laptop | Press the switch | HDMI 1 appears | Passed live twice, 1.9 s each |
 | 4 | Laptop to desktop | Press the switch | DisplayPort appears | Passed live, 2.0 s |
@@ -15,7 +15,7 @@ Results from 2026-12-23. "Simulated" means a unit test with a fake clock, device
 | 9 | DDC/CI briefly unavailable | - | Retry succeeds | Simulated |
 | 10 | Suspend and resume | Suspend, wake, wait 15 s | No change unless the switch moved | Simulated |
 | 11 | Input chosen by hand | Change it with the monitor's buttons | Stays until the switch moves | Follows from the design; not tested live |
-| 12 | Installed service | `sudo ./install.sh`, then tests 3 and 4 | Same, seen in `journalctl` | Not performed |
+| 12 | Installed service | `sudo ./install.sh`, then tests 3 and 4 | Same, seen in `journalctl` | Passed live: 2.7 s to the laptop, 2.0 s back |
 
 Run the simulated tests with `cargo test`.
 
@@ -44,6 +44,8 @@ Measured live on 2026-12-23 with the faster settings, counted from the kernel's 
 | Decision, after the 0.5 s wait | 0.9 s |
 | Input command starts | 1.0 s |
 | Monitor confirms HDMI 1 | 1.9 s |
+
+The installed service took 2.7 s on its first switch, of which about 0.5 s was the first `ddcutil` read after the start. A second switch to the laptop with the installed service was not measured.
 
 ## Resource use
 
