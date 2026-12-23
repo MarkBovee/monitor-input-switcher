@@ -24,6 +24,8 @@ Building needs Rust 1.88 or newer. Running needs `ddcutil` and `i2c-tools`, for 
 sudo pacman -S ddcutil i2c-tools
 ```
 
+Restart the computer, or run `sudo modprobe i2c-dev`, if `ddcutil detect` finds no monitor after that.
+
 Then clone this repository and run inside it:
 
 ```bash
@@ -34,14 +36,14 @@ cargo build --release
 sudo ./install.sh
 ```
 
-The first installation does not start the service, because the settings have to match your hardware first. After that it starts at every boot, before anyone logs in. To update, pull and run the same two commands; your configuration is kept and the service restarts.
+The first installation does not start the service, because the settings have to match your hardware first. After that it starts at every boot, before anyone logs in. To update, pull and run the same two commands; your configuration is kept and a running service restarts.
 
 ## Configure
 
 Edit `/etc/monitor-input-switcher.conf`. [config.example](config.example) explains every setting.
 
 1. **Monitor:** `ddcutil detect` shows the model name.
-2. **Inputs:** select each input with the monitor's own buttons and run `ddcutil getvcp 60`. Do not guess values: some monitors cope badly with unknown ones.
+2. **Inputs:** `ddcutil getvcp 60` shows the value of this computer's input. For the other one, run `sleep 15; ddcutil getvcp 60`, select the other input with the monitor's own buttons while it waits, and switch back to read the result. Do not guess values: some monitors cope badly with unknown ones.
 3. **Devices:** run `lsusb` with the switch on this computer and again with it on the other. Use the devices that disappear, including the switch's own hub.
 
 Test whether the monitor can be switched back. This shows the other input for about 12 seconds, so keep the monitor's buttons within reach. Fill in your own model and values:

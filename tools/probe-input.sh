@@ -9,6 +9,10 @@ set -euo pipefail
 OTHER="${1:?give the input value of the other computer, such as 0x11}"
 OWN="${2:?give the input value of this computer, such as 0x0f}"
 HOLD_SECONDS="${3:-12}"
+# ddcutil reads a value without 0x as decimal, which would select a different input.
+for value in "$OTHER" "$OWN"; do
+    [[ "$value" =~ ^0x[0-9a-fA-F]{2}$ ]] || { echo "Error: write input values as two hex digits, such as 0x0f (got $value)" >&2; exit 1; }
+done
 
 # Prints a message with a millisecond timestamp.
 log() { printf '%s %s\n' "$(date +%T.%3N)" "$*"; }

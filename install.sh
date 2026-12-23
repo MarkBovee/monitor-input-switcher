@@ -25,8 +25,8 @@ fi
 install -m 644 "$SOURCE_DIR/systemd/$UNIT" "/etc/systemd/system/$UNIT"
 
 systemctl daemon-reload
-systemctl enable "$UNIT"
 if "$first_install"; then
+    systemctl enable "$UNIT"
     echo "Installed, not started yet. Next:"
     echo "  1. Set your monitor and devices in $CONFIG_FILE"
     echo "  2. Check them:  monitor-input-switcher check"
@@ -34,8 +34,14 @@ if "$first_install"; then
     exit 0
 fi
 
+# An update respects a service that was stopped or not configured yet.
+if ! systemctl is-active --quiet "$UNIT"; then
+    echo "Updated. The service was not running and stays stopped; start it with: sudo systemctl start monitor-input-switcher"
+    exit 0
+fi
+
 systemctl restart "$UNIT"
 # A configuration error stops the service just after a successful start.
 sleep 1
 systemctl is-active --quiet "$UNIT" || fail "the service stopped; see: journalctl -u monitor-input-switcher -n 20"
-echo "Installed. Follow the log with: journalctl -fu monitor-input-switcher"
+echo "Updated and restarted. Follow the log with: journalctl -fu monitor-input-switcher"
