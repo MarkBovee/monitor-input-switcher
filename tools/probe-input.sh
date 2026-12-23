@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Checks whether this PC can still control the monitor while another input is showing.
+# Switches to the other input, samples DDC and connector state, then switches back.
+# Usage: probe-input.sh [other-value] [own-value] [seconds]
+set -euo pipefail
+
+OTHER="${1:-0x11}"
+OWN="${2:-0x0f}"
+HOLD_SECONDS="${3:-12}"
+MODEL="Odyssey G75F"
+CONNECTOR_STATUS=(/sys/class/drm/card*-DP-1/status)
+
+# Prints a message with a millisecond timestamp.
+log() { printf '%s %s\n' "$(date +%T.%3N)" "$*"; }
+
+# Runs ddcutil against the target monitor with a hard time limit.
+ddc() { timeout 5 ddcutil --model "$MODEL" "$@" 2>&1 | tr '\n' ' '; }
+
+# Logs the connector state and the input the monitor reports.
+sample() { log "drm=$(cat "${CONNECTOR_STATUS[0]}") read=$(ddc --brief getvcp 60 || true)"; }
+
+# Requests this PC's input up to five times; the exit trap runs it even after a failure.
+restore() {
+    local attempt
+    for attempt in 1 2 3 4 5; do
+        log "restore attempt $attempt: $(ddc setvcp 60 "$OWN" || true)"
+        sleep 2
+        sample
+        if ddc --brief getvcp 60 | grep -qi "x${OWN#0x}"; then log "restored"; return; fi
+    done
+    log "NOT RESTORED: use the monitor's own button to select DisplayPort"
+}
+
+sample
+trap restore EXIT
+log "switching to $OTHER: $(ddc setvcp 60 "$OTHER" || true)"
+end=$((SECONDS + HOLD_SECONDS))
+while ((SECONDS < end)); do sample; sleep 0.5; done

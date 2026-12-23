@@ -1,0 +1,36 @@
+# Configuration of monitor-input-switcher. After a change:
+#   sudo systemctl restart monitor-input-switcher
+
+# Monitor name as shown by `ddcutil detect`.
+model = Odyssey G75F
+# Only needed with two monitors of the same model:
+# serial = ...
+
+# DisplayPort: this CachyOS desktop. HDMI 1: laptop.
+here_input = 0x0f
+away_input = 0x11
+
+# Shared devices: vendor:product, optionally @port, then a name for the log.
+#   none connected          -> the switch is on the other computer
+#   here_devices or more    -> the switch is on this computer
+#   fewer than here_devices -> nothing happens
+# Keep the hub here, so unplugging keyboard and mouse is not taken for a switch.
+# If another 05e3:0610 hub is ever connected, pin this one: 05e3:0610@3-1
+device = 05e3:0610 USB switch hub
+device = 046d:c539 Mouse receiver
+device = 046d:c33c Keyboard
+
+# Two is enough to react before the slow keyboard registers. Leave out to require all.
+# Note: plugging both keyboard and mouse directly into this computer then also counts as here.
+here_devices = 2
+
+# Devices must be gone, or back, for this long before it counts.
+away_delay_ms = 500
+here_delay_ms = 100
+# Missing devices are ignored for this long after start or resume.
+grace_delay_ms = 10000
+
+# Pause before reading the input back, pause between failed attempts, and the limit.
+verify_delay_ms = 700
+retry_delay_ms = 2000
+attempts = 5

@@ -1,0 +1,16 @@
+[package]
+name = "monitor-input-switcher"
+version = "0.1.0"
+edition = "2024"
+description = "Switches a monitor input when a USB switch moves between computers"
+publish = false
+
+[dependencies]
+libc = "0.2"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

@@ -1,0 +1,36 @@
+[Unit]
+Description=Switch the monitor input along with the USB switch
+After=systemd-modules-load.service
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+Type=exec
+ExecStart=/usr/local/bin/monitor-input-switcher run
+Restart=on-failure
+RestartSec=5
+# Exit code 2 is a configuration error; restarting cannot fix it.
+RestartPreventExitStatus=2
+
+# Runs without root; the i2c group gives access to the monitor's control bus.
+DynamicUser=yes
+SupplementaryGroups=i2c
+CacheDirectory=monitor-input-switcher
+Environment=XDG_CACHE_HOME=/var/cache/monitor-input-switcher
+
+# PrivateDevices and PrivateNetwork must stay off: they hide /dev/i2c-* and USB events.
+DevicePolicy=closed
+DeviceAllow=char-i2c rw
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+CapabilityBoundingSet=
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+
+[Install]
+WantedBy=multi-user.target

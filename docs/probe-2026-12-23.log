@@ -1,0 +1,19 @@
+14:15:24.475 drm=connected read=VCP 60 SNC x0f 
+14:15:24.584 switching to 0x11: 
+14:15:25.828 drm=connected read=VCP 60 SNC x11 
+14:15:27.406 drm=connected read=VCP 60 SNC x11 
+14:15:28.738 drm=connected read=VCP 60 SNC x11 
+14:15:29.655 drm=connected read=VCP 60 SNC x11 
+14:15:30.294 drm=connected read=VCP 60 SNC x11 
+14:15:30.882 drm=connected read=VCP 60 SNC x11 
+14:15:31.454 drm=connected read=VCP 60 SNC x11 
+14:15:32.043 drm=connected read=VCP 60 SNC x11 
+14:15:32.659 drm=connected read=VCP 60 SNC x11 
+14:15:33.345 drm=connected read=VCP 60 SNC x11 
+14:15:34.032 drm=connected read=VCP 60 SNC x11 
+14:15:34.759 drm=connected read=VCP 60 SNC x11 
+14:15:35.398 drm=connected read=VCP 60 SNC x11 
+14:15:36.097 drm=connected read=VCP 60 SNC x11 
+14:15:36.799 restore attempt 1: 
+14:15:39.027 drm=connected read=VCP 60 SNC x0f 
+14:15:39.154 restored
