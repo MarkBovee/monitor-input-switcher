@@ -40,7 +40,7 @@ Pressing the UGREEN CM662 button moves the Samsung Odyssey G75F between DisplayP
 - [x] Decision logic, job and config: `cargo test`, `cargo clippy`.
 - [x] `check` lists real devices and the current input.
 - [x] Unit: `systemd-analyze verify` reports only that the binary is not installed yet.
-- [x] Live from a terminal: both directions passed. Laptop to desktop was measured before the speed-up; the faster timing is still open.
+- [x] Live from a terminal: both directions passed, about 2 s each.
 - [ ] Installed service: user runs `install.sh` (needs their password), unit is `active`, both directions show a confirmed change in `journalctl -u monitor-input-switcher`.
 - [x] Docs state which tests were not performed.
 

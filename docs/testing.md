@@ -6,8 +6,8 @@ Results from 2026-12-23. "Simulated" means a unit test with a fake clock, device
 | --- | --- | --- | --- | --- |
 | 1 | Start with the switch here | Restart the service | `Starting position: this computer`, picture unchanged | Simulated |
 | 2 | Start with the switch away | Same, switch on laptop | `Starting position: other computer` after 10 s, picture unchanged | Passed live |
-| 3 | Desktop to laptop | Press the switch | HDMI 1 appears | Passed live, 1.9 s |
-| 4 | Laptop to desktop | Press the switch | DisplayPort appears | Passed live, 4.1 s (before the speed-up) |
+| 3 | Desktop to laptop | Press the switch | HDMI 1 appears | Passed live twice, 1.9 s each |
+| 4 | Laptop to desktop | Press the switch | DisplayPort appears | Passed live, 2.0 s |
 | 5 | Repeated switching | Press 10 times, a few seconds apart | Picture ends on the right computer | Not performed |
 | 6 | Only the keyboard gone | Unplug it | No change | Simulated |
 | 7 | Only the mouse gone | Unplug the receiver | No change | Simulated |
@@ -23,15 +23,16 @@ Run the simulated tests with `cargo test`.
 
 Measured live on 2026-12-23, counted from the kernel's first USB event.
 
-| Moment | Time |
-| --- | --- |
-| Hub appears | 0.0 s |
-| Mouse receiver appears | 0.8 s |
-| Keyboard appears | 2.4 s |
-| Decision, after the 0.5 s wait | 3.0 s |
-| Monitor confirms DisplayPort | 4.1 s |
+| Moment | First version | Faster settings |
+| --- | --- | --- |
+| Hub appears | 0.0 s | 0.0 s |
+| Second device (mouse receiver) listed | 0.8 s | 0.9 s |
+| Keyboard listed | 2.5 s | not waited for |
+| Decision | 3.0 s | 1.0 s |
+| Input command starts | 3.1 s | 1.1 s |
+| Monitor confirms DisplayPort | 4.1 s | 2.0 s |
 
-Most of this was the keyboard registering. Since then the program decides once two of the three devices are back and waits 0.1 s instead of 0.5 s. That should bring the total to about 2 s; not measured yet. The input command itself goes out about a second before the confirmation. How long the monitor then takes to show a picture was not measured.
+The first version waited for all three devices plus 0.5 s. The faster settings need two devices plus 0.1 s. The confirmation includes a fixed 0.7 s pause before reading back. How long the monitor then takes to show a picture was not measured.
 
 ## Latency, desktop to laptop
 
