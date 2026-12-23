@@ -2,6 +2,9 @@
 name = "monitor-input-switcher"
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+repository = "https://github.com/MarkBovee/monitor-input-switcher"
 description = "Switches a monitor input when a USB switch moves between computers"
 publish = false
 

@@ -63,6 +63,7 @@ impl Config {
         let (mut model, mut serial, mut here_input, mut away_input) = (None, None, None, None);
         let mut devices = Vec::new();
         let mut here_devices = None;
+        let mut seen = Vec::new();
         let mut timing = Timing::default();
 
         for (index, line) in text.lines().enumerate() {
@@ -76,6 +77,11 @@ impl Config {
             if value.is_empty() {
                 return Err(in_line(format!("{key} has no value")));
             }
+            // Only devices may repeat; a second value elsewhere would silently win.
+            if key != "device" && seen.contains(&key) {
+                return Err(in_line(format!("{key} is set twice")));
+            }
+            seen.push(key);
             match key {
                 "model" => model = Some(value.to_string()),
                 "serial" => serial = Some(value.to_string()),
@@ -191,6 +197,7 @@ mod tests {
         for extra in [
             "typo = 1",
             "attempts = 0",
+            "model = Other",
             "here_devices = 2",
             "away_delay_ms = -5",
             "away_input = 11",

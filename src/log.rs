@@ -20,6 +20,8 @@ pub fn error(message: Arguments) {
 
 /// Writes one line; the prefix is left out when a person reads the terminal.
 fn write(priority: u8, message: Arguments) {
+    // journald reads a priority per line, so a message must not span several.
+    let message = message.to_string().replace('\n', " | ");
     if stderr().is_terminal() {
         eprintln!("{message}");
     } else {

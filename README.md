@@ -1,17 +1,30 @@
 # monitor-input-switcher
 
-Makes a monitor follow a USB switch. When the keyboard and mouse move to the other computer, the monitor changes to that computer's input; when they come back, so does the picture.
+[![CI](https://github.com/MarkBovee/monitor-input-switcher/actions/workflows/ci.yml/badge.svg)](https://github.com/MarkBovee/monitor-input-switcher/actions/workflows/ci.yml)
 
-Built for a Samsung Odyssey G75F and a UGREEN CM662 on CachyOS. Only the Linux desktop runs this program; the laptop needs nothing.
+Makes a monitor follow a USB switch. When the keyboard and mouse move to the other computer, the monitor changes to that computer's input; when they come back, so does the picture. A plain USB switch then works like a KVM.
 
-| USB switch on | Monitor input |
-| --- | --- |
-| CachyOS desktop | DisplayPort (`0x0f`) |
-| Laptop | HDMI 1 (`0x11`) |
+It runs as a small systemd service on one Linux computer. The other computer needs nothing and can run any operating system.
+
+## Will it work for me?
+
+You need:
+
+- Linux with systemd, and a monitor connected to both computers.
+- A USB switch that disconnects its devices from the inactive computer.
+- A monitor that accepts input changes over DDC/CI, also while it shows the other input. This varies per model, so test it first.
+
+Tested on one setup: Samsung Odyssey G75F, UGREEN CM662, CachyOS, AMD graphics. Changes took about 2 seconds. One monitor is supported.
 
 ## Install
 
-Needs Rust to build, plus `ddcutil` and `i2c-tools` to run. PowerDevil already pulls in the last two on KDE; mark them as wanted if you might remove it: `sudo pacman -D --asexplicit ddcutil i2c-tools`.
+Building needs Rust 1.88 or newer. Running needs `ddcutil` and `i2c-tools`, for example on Arch or CachyOS:
+
+```bash
+sudo pacman -S ddcutil i2c-tools
+```
+
+Then clone this repository and run inside it:
 
 ```bash
 cargo build --release
@@ -21,22 +34,38 @@ cargo build --release
 sudo ./install.sh
 ```
 
-The service starts right away and at every boot, before anyone logs in. Run the same two commands to update; your configuration is kept.
-
-Remove it with `sudo ./uninstall.sh`. Add `--purge` to delete the configuration too.
+The first installation does not start the service, because the settings have to match your hardware first. After that it starts at every boot, before anyone logs in. To update, pull and run the same two commands; your configuration is kept and the service restarts.
 
 ## Configure
 
-Edit `/etc/monitor-input-switcher.conf`, then run `sudo systemctl restart monitor-input-switcher`. [config.example](config.example) explains every setting.
+Edit `/etc/monitor-input-switcher.conf`. [config.example](config.example) explains every setting.
 
-For other hardware, find the device IDs with `lsusb` and the monitor name with `ddcutil detect`. To find input values, select each input with the monitor's own buttons and run `ddcutil getvcp 60`. Do not guess values: some monitors cope badly with unknown ones.
+1. **Monitor:** `ddcutil detect` shows the model name.
+2. **Inputs:** select each input with the monitor's own buttons and run `ddcutil getvcp 60`. Do not guess values: some monitors cope badly with unknown ones.
+3. **Devices:** run `lsusb` with the switch on this computer and again with it on the other. Use the devices that disappear, including the switch's own hub.
 
-After replacing the keyboard or mouse, update its `device` line. Two of the three devices must be present for the picture to return to the desktop.
+Test whether the monitor can be switched back. This shows the other input for about 12 seconds, so keep the monitor's buttons within reach. Fill in your own model and values:
+
+```bash
+MODEL="Odyssey G75F" tools/probe-input.sh 0x11 0x0f
+```
+
+Check the settings, then start the service:
+
+```bash
+monitor-input-switcher check
+```
+
+```bash
+sudo systemctl start monitor-input-switcher
+```
+
+After a later change, run `sudo systemctl restart monitor-input-switcher`.
 
 ## How it works
 
 1. The kernel announces a USB change. The program then looks up which configured devices are connected; the event itself decides nothing.
-2. Two of the three devices present (`here_devices`) means the switch is here. None present means it is on the other computer. A single device changes nothing.
+2. At least `here_devices` devices present means the switch is here. None present means it is on the other computer. Anything in between changes nothing.
 3. That state must hold for a moment (0.1 s here, 0.5 s away; 10 s after start or resume).
 4. The program reads the monitor's input, changes it if needed, and reads it back. After five failed attempts it stops until the next switch.
 
@@ -51,7 +80,7 @@ It acts only when the switch moves. An input you pick by hand stays until then, 
 | `src/resume.rs` | Notices resume from suspend |
 | `src/service.rs` | Connects the parts |
 
-Background: [research and compatibility](docs/research.md), [test plan and results](docs/testing.md), [design decisions](docs/plan.md).
+Background: [research and compatibility](docs/research.md), [test plan and results](docs/testing.md), [design decisions](docs/design.md).
 
 ## Troubleshooting
 
@@ -75,4 +104,20 @@ monitor-input-switcher check
 
 Turn it off for now with `sudo systemctl stop monitor-input-switcher`, or for good with `sudo systemctl disable --now monitor-input-switcher`.
 
-After a monitor firmware update, `tools/probe-input.sh` tests whether the input can still be changed in both directions. It shows the other input for about 12 seconds.
+## Remove
+
+```bash
+sudo ./uninstall.sh
+```
+
+Add `--purge` to delete the configuration too.
+
+## Contributing
+
+Issues and pull requests are welcome, including reports about other monitors and switches. Before a pull request, run `cargo fmt`, `cargo clippy --all-targets -- -D warnings` and `cargo test`.
+
+Report security problems privately through the repository's Security tab.
+
+## License
+
+[MIT](LICENSE)

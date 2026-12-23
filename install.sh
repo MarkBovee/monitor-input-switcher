@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Installs or updates monitor-input-switcher as a system service. Keeps an existing configuration.
+# A first installation is not started: device IDs and input values differ per setup.
 set -euo pipefail
 
 SOURCE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -16,11 +17,23 @@ command -v ddcutil >/dev/null || fail "ddcutil is not installed"
 getent group i2c >/dev/null || fail "group i2c does not exist (install i2c-tools)"
 
 install -m 755 "$BINARY" /usr/local/bin/monitor-input-switcher
-[[ -e "$CONFIG_FILE" ]] || install -m 644 "$SOURCE_DIR/config.example" "$CONFIG_FILE"
+first_install=false
+if [[ ! -e "$CONFIG_FILE" ]]; then
+    first_install=true
+    install -m 644 "$SOURCE_DIR/config.example" "$CONFIG_FILE"
+fi
 install -m 644 "$SOURCE_DIR/systemd/$UNIT" "/etc/systemd/system/$UNIT"
 
 systemctl daemon-reload
 systemctl enable "$UNIT"
+if "$first_install"; then
+    echo "Installed, not started yet. Next:"
+    echo "  1. Set your monitor and devices in $CONFIG_FILE"
+    echo "  2. Check them:  monitor-input-switcher check"
+    echo "  3. Start:       sudo systemctl start monitor-input-switcher"
+    exit 0
+fi
+
 systemctl restart "$UNIT"
 # A configuration error stops the service just after a successful start.
 sleep 1
